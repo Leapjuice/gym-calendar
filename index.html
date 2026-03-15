@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gym Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0a0a0b;
+      --bg-surface: #131316;
+      --bg-elevated: #1a1a1f;
+      --bg-hover: #222228;
+      --border-subtle: #2a2a30;
+      --border-accent: #3d3d45;
+      --text-primary: #f0f0f2;
+      --text-secondary: #8a8a95;
+      --text-muted: #5a5a65;
+      --accent-lime: #b8ff57;
+      --accent-lime-dim: #b8ff5733;
+      --accent-lime-glow: #b8ff5755;
+      --accent-coral: #ff6b6b;
+      --accent-cyan: #57f5ff;
+      --danger: #ff4757;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, var(--accent-lime-glow), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, #1a1a2e 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 0% 100%, #0f1a1a 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--accent-lime);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 0 20px var(--accent-lime-glow);
+    }
+
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo h1 span {
+      color: var(--accent-lime);
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .month-title {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      min-width: 280px;
+      text-align: center;
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+      box-shadow: 0 0 15px var(--accent-lime-dim);
+    }
+
+    .today-btn {
+      padding: 0.6rem 1.2rem;
+      background: var(--accent-lime);
+      color: var(--bg-deep);
+      border: none;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .today-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--accent-lime-glow);
+    }
+
+    /* Calendar Grid */
+    .calendar {
+      background: var(--bg-surface);
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .weekday {
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .weekday:nth-child(7) {
+      color: var(--accent-coral);
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .day {
+      min-height: 120px;
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      background: var(--bg-surface);
+    }
+
+    .day:nth-child(7n) {
+      border-right: none;
+    }
+
+    .day:hover {
+      background: var(--bg-hover);
+    }
+
+    .day.other-month {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .day.today {
+      background: linear-gradient(135deg, var(--bg-elevated), #1a1f18);
+    }
+
+    .day.today::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent-lime);
+      box-shadow: 0 0 15px var(--accent-lime);
+    }
+
+    .day-number {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+
+    .day.today .day-number {
+      background: var(--accent-lime);
+      color: var(--bg-deep);
+      font-weight: 700;
+    }
+
+    .day.other-month .day-number {
+      color: var(--text-muted);
+    }
+
+    .day-events {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .event {
+      background: var(--accent-lime-dim);
+      border-left: 3px solid var(--accent-lime);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .event:hover {
+      background: var(--accent-lime);
+      color: var(--bg-deep);
+    }
+
+    .event-more {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      padding: 2px 8px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      width: 90%;
+      max-width: 480px;
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.3s ease;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .modal-date {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-lime);
+      box-shadow: 0 0 0 3px var(--accent-lime-dim);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      background: var(--accent-lime);
+      color: var(--bg-deep);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--accent-lime-glow);
+    }
+
+    /* Workout List in Modal */
+    .workout-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+
+    .workout-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+    }
+
+    .workout-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .workout-name {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .workout-details {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .workout-delete {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .workout-delete:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .no-workouts {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .add-workout-section {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1rem;
+    }
+
+    .add-workout-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-lime);
+      margin-bottom: 1rem;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .day {
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .day:nth-child(1) { animation-delay: 0.01s; }
+    .day:nth-child(2) { animation-delay: 0.02s; }
+    .day:nth-child(3) { animation-delay: 0.03s; }
+    .day:nth-child(4) { animation-delay: 0.04s; }
+    .day:nth-child(5) { animation-delay: 0.05s; }
+    .day:nth-child(6) { animation-delay: 0.06s; }
+    .day:nth-child(7) { animation-delay: 0.07s; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-surface);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-accent);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .month-title {
+        font-size: 1.5rem;
+        min-width: auto;
+      }
+
+      .day {
+        min-height: 80px;
+      }
+
+      .day-number {
+        width: 24px;
+        height: 24px;
+        font-size: 0.8rem;
+      }
+
+      .event {
+        font-size: 0.6rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">💪</div>
+        <h1>Gym<span>Calendar</span></h1>
+      </div>
+      <div class="month-nav">
+        <button class="nav-btn" id="prevMonth">←</button>
+        <h2 class="month-title" id="monthTitle">March 2026</h2>
+        <button class="nav-btn" id="nextMonth">→</button>
+        <button class="today-btn" id="todayBtn">Today</button>
+      </div>
+    </header>
+
+    <div class="calendar">
+      <div class="weekdays">
+        <div class="weekday">Sun</div>
+        <div class="weekday">Mon</div>
+        <div class="weekday">Tue</div>
+        <div class="weekday">Wed</div>
+        <div class="weekday">Thu</div>
+        <div class="weekday">Fri</div>
+        <div class="weekday">Sat</div>
+      </div>
+      <div class="days" id="daysContainer"></div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle">Add Workout</h3>
+          <p class="modal-date" id="modalDate"></p>
+        </div>
+        <button class="modal-close" id="modalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="workout-list" id="workoutList"></div>
+        <div class="add-workout-section">
+          <h4 class="add-workout-title">+ Add New Workout</h4>
+          <form id="workoutForm">
+            <div class="form-group">
+              <label class="form-label" for="exerciseName">Exercise</label>
+              <input type="text" class="form-input" id="exerciseName" placeholder="e.g., Bench Press" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="sets">Sets</label>
+                <input type="text" class="form-input" id="sets" placeholder="e.g., 4" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reps">Reps</label>
+                <input type="text" class="form-input" id="reps" placeholder="e.g., 8-12" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="notes">Notes (optional)</label>
+              <textarea class="form-input" id="notes" placeholder="Any additional notes..."></textarea>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Workout</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let currentDate = new Date(2026, 2, 1); // March 2026
+    let selectedDate = null;
+    let workouts = JSON.parse(localStorage.getItem('gymWorkouts')) || {};
+
+    // DOM Elements
+    const monthTitle = document.getElementById('monthTitle');
+    const daysContainer = document.getElementById('daysContainer');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDate = document.getElementById('modalDate');
+    const modalClose = document.getElementById('modalClose');
+    const workoutList = document.getElementById('workoutList');
+    const workoutForm = document.getElementById('workoutForm');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const prevMonth = document.getElementById('prevMonth');
+    const nextMonth = document.getElementById('nextMonth');
+    const todayBtn = document.getElementById('todayBtn');
+
+    // Utilities
+    const getMonthKey = (date) => {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
+
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                        'July', 'August', 'September', 'October', 'November', 'December'];
+
+    // Render Calendar
+    function renderCalendar() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      monthTitle.textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startDay = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+
+      const today = new Date();
+      const todayKey = getMonthKey(today);
+
+      daysContainer.innerHTML = '';
+
+      // Previous month days
+      const prevMonthLastDay = new Date(year, month, 0).getDate();
+      for (let i = startDay - 1; i >= 0; i--) {
+        const day = document.createElement('div');
+        day.className = 'day other-month';
+        day.innerHTML = `<span class="day-number">${prevMonthLastDay - i}</span>`;
+        daysContainer.appendChild(day);
+      }
+
+      // Current month days
+      for (let day = 1; day <= totalDays; day++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayElement = document.createElement('div');
+        dayElement.className = 'day';
+
+        if (dateKey === todayKey) {
+          dayElement.classList.add('today');
+        }
+
+        const dayEvents = workouts[dateKey] || [];
+        const displayEvents = dayEvents.slice(0, 3);
+        const remainingCount = dayEvents.length - 3;
+
+        let eventsHtml = '';
+        displayEvents.forEach(workout => {
+          eventsHtml += `<div class="event" data-key="${dateKey}" data-index="${workouts[dateKey].indexOf(workout)}">${workout.exercise}</div>`;
+        });
+        if (remainingCount > 0) {
+          eventsHtml += `<div class="event-more">+${remainingCount} more</div>`;
+        }
+
+        dayElement.innerHTML = `
+          <span class="day-number">${day}</span>
+          <div class="day-events">${eventsHtml}</div>
+        `;
+
+        dayElement.addEventListener('click', () => openModal(dateKey));
+        daysContainer.appendChild(dayElement);
+      }
+
+      // Next month days
+      const totalCells = startDay + totalDays;
+      const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let i = 1; i <= remainingCells; i++) {
+        const day = document.createElement('div');
+        day.className = 'day other-month';
+        day.innerHTML = `<span class="day-number">${i}</span>`;
+        daysContainer.appendChild(day);
+      }
+    }
+
+    // Modal Functions
+    function openModal(dateKey) {
+      selectedDate = dateKey;
+      const [year, month, day] = dateKey.split('-').map(Number);
+      const date = new Date(year, month - 1, day);
+
+      modalTitle.textContent = 'Gym Workout';
+      modalDate.textContent = `${monthNames[month - 1]} ${day}, ${year}`;
+
+      renderWorkoutList();
+      modalOverlay.classList.add('active');
+      document.getElementById('exerciseName').focus();
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('active');
+      selectedDate = null;
+      workoutForm.reset();
+    }
+
+    function renderWorkoutList() {
+      if (!selectedDate) return;
+
+      const dayWorkouts = workouts[selectedDate] || [];
+
+      if (dayWorkouts.length === 0) {
+        workoutList.innerHTML = '<div class="no-workouts">No workouts yet. Add your first workout below!</div>';
+        return;
+      }
+
+      workoutList.innerHTML = dayWorkouts.map((workout, index) => `
+        <div class="workout-item">
+          <button class="workout-delete" data-index="${index}">×</button>
+          <div class="workout-name">${workout.exercise}</div>
+          <div class="workout-details">${workout.sets} sets × ${workout.reps} reps${workout.notes ? ' • ' + workout.notes : ''}</div>
+        </div>
+      `).join('');
+
+      // Add delete handlers
+      document.querySelectorAll('.workout-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt(e.target.dataset.index);
+          deleteWorkout(index);
+        });
+      });
+    }
+
+    function deleteWorkout(index) {
+      if (!selectedDate) return;
+      workouts[selectedDate].splice(index, 1);
+      if (workouts[selectedDate].length === 0) {
+        delete workouts[selectedDate];
+      }
+      saveWorkouts();
+      renderWorkoutList();
+      renderCalendar();
+    }
+
+    function addWorkout(e) {
+      e.preventDefault();
+
+      const exercise = document.getElementById('exerciseName').value.trim();
+      const sets = document.getElementById('sets').value.trim();
+      const reps = document.getElementById('reps').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+
+      if (!exercise || !sets || !reps) return;
+
+      if (!workouts[selectedDate]) {
+        workouts[selectedDate] = [];
+      }
+
+      workouts[selectedDate].push({ exercise, sets, reps, notes });
+      saveWorkouts();
+
+      workoutForm.reset();
+      renderWorkoutList();
+      renderCalendar();
+    }
+
+    function saveWorkouts() {
+      localStorage.setItem('gymWorkouts', JSON.stringify(workouts));
+    }
+
+    // Navigation
+    function goToPrevMonth() {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    }
+
+    function goToNextMonth() {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    }
+
+    function goToToday() {
+      currentDate = new Date();
+      renderCalendar();
+    }
+
+    // Event Listeners
+    prevMonth.addEventListener('click', goToPrevMonth);
+    nextMonth.addEventListener('click', goToNextMonth);
+    todayBtn.addEventListener('click', goToToday);
+    modalClose.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    workoutForm.addEventListener('submit', addWorkout);
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        closeModal();
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+        closeModal();
+      }
+      if (e.key === 'ArrowLeft' && !modalOverlay.classList.contains('active')) {
+        goToPrevMonth();
+      }
+      if (e.key === 'ArrowRight' && !modalOverlay.classList.contains('active')) {
+        goToNextMonth();
+      }
+    });
+
+    // Initial render
+    renderCalendar();
+  </script>
+</body>
+</html>
